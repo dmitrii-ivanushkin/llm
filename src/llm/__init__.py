@@ -1,18 +1,14 @@
-import re
-import tiktoken
+from llm.dataset import create_dataloader
+
 
 def main() -> None:
-    with open("./dataset/meditations.txt", "r", encoding="utf-8") as f:
+    with open("./data/meditations.txt", "r", encoding="utf-8") as f:
         raw_text = f.read()
 
-    tokenizer = tiktoken.get_encoding("gpt2")
-    enc_text = tokenizer.encode(raw_text)
-    print(len(enc_text))
-
-    enc_sample = enc_text[200:]
-    context_size = 4
-
-    for i in range(1, context_size+1):
-        context = enc_sample[:i]
-        desired = enc_sample[i]
-        print(tokenizer.decode(context), "---->", tokenizer.decode([desired]))
+    dataloader = create_dataloader(
+        raw_text, batch_size=8, max_length=4, stride=4, shuffle=False
+    )
+    data_iter = iter(dataloader)
+    inputs, targets = next(data_iter)
+    print("Inputs:\n", inputs)
+    print("\nTargets:\n", targets)
