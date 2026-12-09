@@ -7,7 +7,9 @@ authors = [
     { name = "Dmitrii Ivanushkin", email = "dmitrii.unwritten183@passmail.net" }
 ]
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "tiktoken>=0.14.0",
+]
 
 [project.scripts]
 llm = "llm:main"

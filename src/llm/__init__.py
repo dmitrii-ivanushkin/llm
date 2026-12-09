@@ -1,23 +1,18 @@
 import re
-from llm.tokenizer import Tokenizer
+import tiktoken
 
 def main() -> None:
     with open("./dataset/meditations.txt", "r", encoding="utf-8") as f:
         raw_text = f.read()
 
-    preprocessed = re.split(r'([,.:;?_!"()\']|--|\s)', raw_text)
-    preprocessed = [item.strip() for item in preprocessed if item.strip()]
+    tokenizer = tiktoken.get_encoding("gpt2")
+    enc_text = tokenizer.encode(raw_text)
+    print(len(enc_text))
 
-    all_words = sorted(set(preprocessed))
-    all_tokens = sorted(list(set(preprocessed)))
-    all_tokens.extend(["<|endoftext|>", "<|unk|>"])
-    vocab = {token:integer for integer,token in enumerate(all_tokens)}
-    print(len(vocab.items()))
+    enc_sample = enc_text[200:]
+    context_size = 4
 
-    tokenizer = Tokenizer(vocab)
-    text1 = "Hello, do you like tea?"
-    text2 = "In the sunlit terraces of the palace."
-    text = " <|endoftext|> ".join((text1, text2))
-    print(text)
-    print(tokenizer.encode(text))
-    print(tokenizer.decode(tokenizer.encode(text)))
+    for i in range(1, context_size+1):
+        context = enc_sample[:i]
+        desired = enc_sample[i]
+        print(tokenizer.decode(context), "---->", tokenizer.decode([desired]))
