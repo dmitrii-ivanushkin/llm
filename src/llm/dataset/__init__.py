@@ -5,21 +5,23 @@ from torch.utils.data import DataLoader, Dataset
 
 class GPTDataset(Dataset):
     def __init__(self, txt, tokenizer, max_length, stride):
-        self.input_ids = []
-        self.target_ids = []
-        token_ids = tokenizer.encode(txt)
+        token_ids = torch.tensor(
+            tokenizer.encode(txt, allowed_special={"<|endoftext|>"}),
+            dtype=torch.long,
+        )
+        assert len(token_ids) > max_length, (
+            "Number of tokenized inputs must at least be equal to max_length+1"
+        )
 
-        for i in range(0, len(token_ids) - max_length, stride):
-            input_chunk = token_ids[i : i + max_length]
-            target_chunk = token_ids[i + 1 : i + max_length + 1]
-            self.input_ids.append(torch.tensor(input_chunk))
-            self.target_ids.append(torch.tensor(target_chunk))
+        windows = token_ids.unfold(0, max_length + 1, stride)
+        self.input_view = windows[..., :-1]
+        self.target_view = windows[..., 1:]
 
     def __len__(self):
-        return len(self.input_ids)
+        return self.input_view.size(0)
 
     def __getitem__(self, idx):
-        return self.input_ids[idx], self.target_ids[idx]
+        return self.input_view[idx], self.target_view[idx]
 
 
 def create_dataloader(
